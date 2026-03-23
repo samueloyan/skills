@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Frontend Design Skill — Anthropic Skills</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Mono:ital,wght@0,300;0,400;1,300&family=Syne:wght@400;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink:      #0b0b0b;
+      --paper:    #f2ede6;
+      --accent:   #c94a2a;
+      --muted:    #8a8070;
+      --rule:     rgba(11,11,11,0.15);
+      --mono:     'DM Mono', monospace;
+      --display:  'Instrument Serif', serif;
+      --sans:     'Syne', sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      overflow-x: hidden;
+      cursor: crosshair;
+    }
+
+    /* ── Grain overlay ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: .5;
+    }
+
+    /* ── Header / Nav ── */
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.5rem 3rem;
+      border-bottom: 1px solid var(--rule);
+      position: sticky;
+      top: 0;
+      background: var(--paper);
+      z-index: 100;
+      animation: slideDown .6s cubic-bezier(.22,1,.36,1) both;
+    }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .nav-logo {
+      font-family: var(--mono);
+      font-size: .75rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2.5rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-family: var(--mono);
+      font-size: .7rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color .2s;
+    }
+
+    .nav-links a:hover { color: var(--accent); }
+
+    .nav-tag {
+      font-family: var(--mono);
+      font-size: .65rem;
+      background: var(--ink);
+      color: var(--paper);
+      padding: .3rem .8rem;
+      letter-spacing: .08em;
+    }
+
+    /* ── Hero ── */
+    .hero {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 88vh;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .hero-left {
+      padding: 5rem 3rem 4rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-right: 1px solid var(--rule);
+    }
+
+    .hero-eyebrow {
+      font-family: var(--mono);
+      font-size: .65rem;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      animation: fadeUp .8s .2s cubic-bezier(.22,1,.36,1) both;
+    }
+
+    .hero-title {
+      font-family: var(--display);
+      font-size: clamp(4rem, 7vw, 8rem);
+      line-height: .95;
+      letter-spacing: -.02em;
+      margin-top: 1.5rem;
+      animation: fadeUp .8s .35s cubic-bezier(.22,1,.36,1) both;
+    }
+
+    .hero-title em {
+      font-style: italic;
+      color: var(--accent);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-desc {
+      font-family: var(--mono);
+      font-size: .8rem;
+      line-height: 1.7;
+      color: var(--muted);
+      max-width: 34ch;
+      animation: fadeUp .8s .5s cubic-bezier(.22,1,.36,1) both;
+    }
+
+    .hero-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 1rem;
+      margin-top: 2.5rem;
+      font-family: var(--mono);
+      font-size: .75rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--ink);
+      text-decoration: none;
+      border-bottom: 1.5px solid var(--ink);
+      padding-bottom: .35rem;
+      width: fit-content;
+      transition: color .2s, border-color .2s;
+      animation: fadeUp .8s .65s cubic-bezier(.22,1,.36,1) both;
+    }
+
+    .hero-cta:hover { color: var(--accent); border-color: var(--accent); }
+
+    .hero-cta::after {
+      content: '→';
+      transition: transform .25s;
+    }
+
+    .hero-cta:hover::after { transform: translateX(6px); }
+
+    /* ── Hero Right: Composition ── */
+    .hero-right {
+      position: relative;
+      overflow: hidden;
+      background: var(--ink);
+      animation: fadeIn 1s .4s both;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    .hero-right-inner {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .abstract-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      grid-template-rows: repeat(6, 1fr);
+      width: 80%;
+      height: 70%;
+      gap: 4px;
+    }
+
+    .abstract-grid .cell {
+      background: rgba(242,237,230,0.06);
+      transition: background .4s;
+    }
+
+    .abstract-grid .cell:hover { background: rgba(201,74,42,0.4); }
+
+    .abstract-grid .cell.lit  { background: rgba(242,237,230,0.18); }
+    .abstract-grid .cell.acc  { background: var(--accent); }
+
+    .hero-number {
+      position: absolute;
+      bottom: 2.5rem;
+      right: 3rem;
+      font-family: var(--display);
+      font-size: 11rem;
+      line-height: 1;
+      color: rgba(242,237,230,0.06);
+      pointer-events: none;
+      letter-spacing: -.05em;
+    }
+
+    /* ── Marquee ── */
+    .marquee-wrap {
+      border-bottom: 1px solid var(--rule);
+      overflow: hidden;
+      padding: 1.25rem 0;
+    }
+
+    .marquee-track {
+      display: flex;
+      gap: 0;
+      animation: marquee 22s linear infinite;
+      white-space: nowrap;
+    }
+
+    .marquee-track:hover { animation-play-state: paused; }
+
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+
+    .marquee-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 1.5rem;
+      padding: 0 2.5rem;
+      font-family: var(--mono);
+      font-size: .7rem;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .marquee-dot {
+      width: 4px;
+      height: 4px;
+      background: var(--accent);
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* ── Principles ── */
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding: 2rem 3rem 1.5rem;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .section-label {
+      font-family: var(--mono);
+      font-size: .65rem;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .section-count {
+      font-family: var(--display);
+      font-size: 1.1rem;
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .principles {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .principle {
+      padding: 3rem;
+      border-right: 1px solid var(--rule);
+      position: relative;
+      overflow: hidden;
+      transition: background .3s;
+    }
+
+    .principle:last-child { border-right: none; }
+
+    .principle:hover { background: rgba(201,74,42,.04); }
+
+    .principle-num {
+      font-family: var(--mono);
+      font-size: .6rem;
+      letter-spacing: .15em;
+      color: var(--accent);
+      margin-bottom: 2rem;
+    }
+
+    .principle-title {
+      font-family: var(--display);
+      font-size: 2.2rem;
+      line-height: 1.1;
+      margin-bottom: 1.25rem;
+    }
+
+    .principle-body {
+      font-family: var(--mono);
+      font-size: .72rem;
+      line-height: 1.75;
+      color: var(--muted);
+    }
+
+    .principle-bg {
+      position: absolute;
+      bottom: -2rem;
+      right: -1rem;
+      font-family: var(--display);
+      font-size: 8rem;
+      line-height: 1;
+      color: rgba(11,11,11,.04);
+      pointer-events: none;
+      font-style: italic;
+    }
+
+    /* ── Showcase strip ── */
+    .showcase {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .showcase-card {
+      border-right: 1px solid var(--rule);
+      overflow: hidden;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .showcase-card:last-child { border-right: none; }
+
+    .showcase-visual {
+      height: 240px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Card 1 — Brutalist */
+    .card-brutalist {
+      background: #111;
+    }
+    .card-brutalist::after {
+      content: 'BRUTALIST';
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--sans);
+      font-weight: 800;
+      font-size: 1.6rem;
+      letter-spacing: .3em;
+      color: #f2ede6;
+      border: 6px solid #f2ede6;
+      margin: 1.2rem;
+    }
+
+    /* Card 2 — Organic */
+    .card-organic {
+      background: radial-gradient(ellipse at 30% 60%, #b5d5c0 0%, #7aaa8a 40%, #4a7c59 100%);
+    }
+    .card-organic::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Ccircle cx='30' cy='30' r='28' fill='none' stroke='rgba(255,255,255,.18)' stroke-width='1'/%3E%3Ccircle cx='30' cy='30' r='18' fill='none' stroke='rgba(255,255,255,.12)' stroke-width='1'/%3E%3C/svg%3E") center/60px;
+    }
+
+    /* Card 3 — Retro Futuristic */
+    .card-retro {
+      background: #0d0d2b;
+      overflow: hidden;
+    }
+    .card-retro::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 3px,
+        rgba(0,255,200,.06) 3px,
+        rgba(0,255,200,.06) 4px
+      );
+    }
+    .card-retro::after {
+      content: '2049';
+      position: absolute;
+      bottom: 1.5rem;
+      left: 1.5rem;
+      font-family: var(--mono);
+      font-size: 3rem;
+      line-height: 1;
+      color: #00ffc8;
+      text-shadow: 0 0 20px rgba(0,255,200,.6);
+      letter-spacing: .05em;
+    }
+
+    /* Card 4 — Luxury */
+    .card-luxury {
+      background: #1a1208;
+    }
+    .card-luxury::after {
+      content: '';
+      position: absolute;
+      inset: 1.5rem;
+      border: 1px solid rgba(212,175,80,.4);
+      outline: 1px solid rgba(212,175,80,.12);
+      outline-offset: 6px;
+    }
+
+    .card-luxury-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--display);
+      font-size: 1.4rem;
+      color: #d4af50;
+      letter-spacing: .1em;
+      font-style: italic;
+    }
+
+    .showcase-meta {
+      padding: 1.5rem;
+      border-top: 1px solid var(--rule);
+    }
+
+    .showcase-tag {
+      font-family: var(--mono);
+      font-size: .6rem;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: .5rem;
+    }
+
+    .showcase-name {
+      font-family: var(--display);
+      font-size: 1.3rem;
+    }
+
+    /* ── Statement section ── */
+    .statement {
+      padding: 7rem 3rem;
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 4rem;
+      align-items: start;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .statement-label {
+      font-family: var(--mono);
+      font-size: .65rem;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding-top: .75rem;
+    }
+
+    .statement-text {
+      font-family: var(--display);
+      font-size: clamp(2rem, 4vw, 4.5rem);
+      line-height: 1.1;
+      letter-spacing: -.02em;
+    }
+
+    .statement-text em { font-style: italic; color: var(--accent); }
+
+    /* ── Spec row ── */
+    .specs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .spec {
+      padding: 2.5rem 3rem;
+      border-right: 1px solid var(--rule);
+    }
+
+    .spec:last-child { border-right: none; }
+
+    .spec-key {
+      font-family: var(--mono);
+      font-size: .6rem;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: .75rem;
+    }
+
+    .spec-value {
+      font-family: var(--display);
+      font-size: 2.4rem;
+      line-height: 1;
+    }
+
+    .spec-value.accent { color: var(--accent); }
+
+    /* ── Code block ── */
+    .code-section {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .code-left {
+      padding: 4rem 3rem;
+      border-right: 1px solid var(--rule);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .code-eyebrow {
+      font-family: var(--mono);
+      font-size: .65rem;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1.5rem;
+    }
+
+    .code-heading {
+      font-family: var(--display);
+      font-size: 3rem;
+      line-height: 1.05;
+      margin-bottom: 1.5rem;
+    }
+
+    .code-body {
+      font-family: var(--mono);
+      font-size: .75rem;
+      line-height: 1.75;
+      color: var(--muted);
+      max-width: 40ch;
+    }
+
+    .code-right {
+      background: var(--ink);
+      padding: 3rem;
+      overflow: hidden;
+    }
+
+    .code-block {
+      font-family: var(--mono);
+      font-size: .72rem;
+      line-height: 1.8;
+      color: rgba(242,237,230,.55);
+    }
+
+    .code-block .kw  { color: #c994ff; }
+    .code-block .fn  { color: #68d2f8; }
+    .code-block .str { color: #87e07a; }
+    .code-block .cm  { color: rgba(242,237,230,.3); font-style: italic; }
+    .code-block .acc { color: var(--accent); }
+
+    /* ── Footer ── */
+    footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2rem 3rem;
+      border-top: 1px solid var(--rule);
+    }
+
+    .footer-brand {
+      font-family: var(--mono);
+      font-size: .65rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .footer-line {
+      font-family: var(--display);
+      font-size: 1rem;
+      font-style: italic;
+      color: var(--muted);
+    }
+
+    .footer-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--accent);
+      border-radius: 50%;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%  { opacity: .5; transform: scale(.6); }
+    }
+
+    /* ── Cursor follower ── */
+    .cursor-dot {
+      position: fixed;
+      width: 8px;
+      height: 8px;
+      background: var(--accent);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transition: transform .15s;
+      transform: translate(-50%, -50%);
+    }
+
+    /* ── Scroll reveal utility ── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity .7s cubic-bezier(.22,1,.36,1), transform .7s cubic-bezier(.22,1,.36,1);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 900px) {
+      .hero            { grid-template-columns: 1fr; }
+      .hero-right      { min-height: 40vh; }
+      .principles      { grid-template-columns: 1fr; }
+      .showcase        { grid-template-columns: repeat(2, 1fr); }
+      .specs           { grid-template-columns: repeat(2, 1fr); }
+      .code-section    { grid-template-columns: 1fr; }
+      .statement       { grid-template-columns: 1fr; gap: 1.5rem; }
+      nav              { padding: 1.25rem 1.5rem; }
+      .hero-left       { padding: 3rem 1.5rem 2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="cursor-dot" id="cursor"></div>
+
+  <!-- Nav -->
+  <nav>
+    <a class="nav-logo" href="#">Skills / Frontend Design</a>
+    <ul class="nav-links">
+      <li><a href="#principles">Principles</a></li>
+      <li><a href="#showcase">Showcase</a></li>
+      <li><a href="#code">Implementation</a></li>
+    </ul>
+    <span class="nav-tag">Skill Active</span>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-left">
+      <div>
+        <p class="hero-eyebrow">Frontend Design Skill</p>
+        <h1 class="hero-title">
+          Design<br />
+          that is<br />
+          <em>never</em><br />
+          forgotten.
+        </h1>
+      </div>
+      <div>
+        <p class="hero-desc">
+          Production-grade interfaces with a distinctive point of view.
+          No generic aesthetics. No AI slop. Just intentional design
+          executed with precision and craft.
+        </p>
+        <a class="hero-cta" href="#principles">Explore the approach</a>
+      </div>
+    </div>
+
+    <div class="hero-right" aria-hidden="true">
+      <div class="hero-right-inner">
+        <div class="abstract-grid" id="grid"></div>
+      </div>
+      <div class="hero-number">01</div>
+    </div>
+  </section>
+
+  <!-- Marquee -->
+  <div class="marquee-wrap" aria-hidden="true">
+    <div class="marquee-track">
+      <!-- duplicated for seamless loop -->
+      <span class="marquee-item"><span class="marquee-dot"></span>Typography</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Color Systems</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Motion Design</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Spatial Composition</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Visual Depth</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Micro-interactions</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Editorial Layouts</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Production Code</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Typography</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Color Systems</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Motion Design</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Spatial Composition</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Visual Depth</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Micro-interactions</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Editorial Layouts</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Production Code</span>
+    </div>
+  </div>
+
+  <!-- Principles -->
+  <div class="section-header" id="principles">
+    <span class="section-label">Design Principles</span>
+    <span class="section-count">Three pillars</span>
+  </div>
+
+  <div class="principles">
+    <div class="principle reveal">
+      <p class="principle-num">01 — Typography</p>
+      <h2 class="principle-title">Words carry weight.</h2>
+      <p class="principle-body">
+        Distinctive display fonts paired with refined body type.
+        Avoid Inter, Roboto, system fonts. Choose characterful
+        typefaces that communicate mood before a single word is read.
+        Letter-spacing, leading, and contrast do more than any decoration.
+      </p>
+      <span class="principle-bg" aria-hidden="true">Aa</span>
+    </div>
+    <div class="principle reveal" style="transition-delay:.12s">
+      <p class="principle-num">02 — Spatial Composition</p>
+      <h2 class="principle-title">Break the grid. On purpose.</h2>
+      <p class="principle-body">
+        Unexpected layouts. Asymmetric rhythms. Overlapping elements.
+        Diagonal flows that pull the eye. Generous negative space or
+        controlled density — never the mediocre middle. Every composition
+        should feel deliberate and surprising at once.
+      </p>
+      <span class="principle-bg" aria-hidden="true">⊹</span>
+    </div>
+    <div class="principle reveal" style="transition-delay:.24s">
+      <p class="principle-num">03 — Motion & Atmosphere</p>
+      <h2 class="principle-title">Stillness moves people too.</h2>
+      <p class="principle-body">
+        One well-orchestrated entrance sequence beats scattered animations.
+        Grain, shadow, texture, and depth make flat interfaces feel alive.
+        Hover states that surprise. Transitions that match the pace of
+        the design — slow for luxury, snappy for utility.
+      </p>
+      <span class="principle-bg" aria-hidden="true">◎</span>
+    </div>
+  </div>
+
+  <!-- Showcase -->
+  <div class="section-header" id="showcase">
+    <span class="section-label">Aesthetic Directions</span>
+    <span class="section-count">Four examples</span>
+  </div>
+
+  <div class="showcase">
+    <div class="showcase-card reveal">
+      <div class="showcase-visual card-brutalist"></div>
+      <div class="showcase-meta">
+        <p class="showcase-tag">Direction 01</p>
+        <p class="showcase-name">Brutalist / Raw</p>
+      </div>
+    </div>
+    <div class="showcase-card reveal" style="transition-delay:.1s">
+      <div class="showcase-visual card-organic"></div>
+      <div class="showcase-meta">
+        <p class="showcase-tag">Direction 02</p>
+        <p class="showcase-name">Organic / Natural</p>
+      </div>
+    </div>
+    <div class="showcase-card reveal" style="transition-delay:.2s">
+      <div class="showcase-visual card-retro"></div>
+      <div class="showcase-meta">
+        <p class="showcase-tag">Direction 03</p>
+        <p class="showcase-name">Retro-Futuristic</p>
+      </div>
+    </div>
+    <div class="showcase-card reveal" style="transition-delay:.3s">
+      <div class="showcase-visual card-luxury">
+        <div class="card-luxury-text">Bespoke</div>
+      </div>
+      <div class="showcase-meta">
+        <p class="showcase-tag">Direction 04</p>
+        <p class="showcase-name">Luxury / Refined</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Statement -->
+  <section class="statement reveal">
+    <p class="statement-label">The mandate</p>
+    <h2 class="statement-text">
+      Every interface should be <em>unforgettable</em> —
+      not because it shouts, but because it commits fully
+      to a singular vision.
+    </h2>
+  </section>
+
+  <!-- Specs -->
+  <div class="specs">
+    <div class="spec reveal">
+      <p class="spec-key">Aesthetic modes</p>
+      <p class="spec-value accent">∞</p>
+    </div>
+    <div class="spec reveal" style="transition-delay:.08s">
+      <p class="spec-key">Generic designs shipped</p>
+      <p class="spec-value">0</p>
+    </div>
+    <div class="spec reveal" style="transition-delay:.16s">
+      <p class="spec-key">Frameworks</p>
+      <p class="spec-value">Any</p>
+    </div>
+    <div class="spec reveal" style="transition-delay:.24s">
+      <p class="spec-key">Purple gradients used</p>
+      <p class="spec-value">0</p>
+    </div>
+  </div>
+
+  <!-- Code section -->
+  <section class="code-section" id="code">
+    <div class="code-left reveal">
+      <p class="code-eyebrow">How it works</p>
+      <h2 class="code-heading">Design thinking, then code.</h2>
+      <p class="code-body">
+        Before writing a single line, commit to a bold aesthetic direction.
+        Purpose. Tone. Constraints. Differentiation. Then implement
+        production-grade code that executes that vision with precision.
+        HTML, CSS, JS, React, Vue — whatever the context demands.
+      </p>
+    </div>
+    <div class="code-right reveal" style="transition-delay:.2s">
+      <pre class="code-block"><code><span class="cm">// Commit to a direction before coding</span>
+<span class="kw">const</span> <span class="fn">direction</span> = {
+  tone:    <span class="str">'editorial / ink & paper'</span>,
+  palette: <span class="str">['#0b0b0b', '#f2ede6', '#c94a2a']</span>,
+  type:    <span class="str">'Instrument Serif × DM Mono × Syne'</span>,
+  motion:  <span class="str">'staggered reveals, hover surprise'</span>,
+  layout:  <span class="str">'asymmetric editorial grid'</span>,
+};
+
+<span class="cm">// Then build with intention</span>
+<span class="kw">function</span> <span class="fn">createInterface</span>(direction) {
+  <span class="kw">return</span> {
+    memorable:   <span class="acc">true</span>,
+    generic:     <span class="acc">false</span>,
+    production:  <span class="acc">true</span>,
+    unforgettable: <span class="acc">true</span>,
+  };
+}</code></pre>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <span class="footer-brand">Anthropic Skills — Frontend Design</span>
+    <span class="footer-line">Never the same design twice.</span>
+    <span class="footer-dot" aria-hidden="true"></span>
+  </footer>
+
+  <script>
+    // ── Custom cursor ──
+    const dot = document.getElementById('cursor');
+    let cx = window.innerWidth / 2, cy = window.innerHeight / 2;
+    document.addEventListener('mousemove', e => {
+      cx = e.clientX; cy = e.clientY;
+      dot.style.left = cx + 'px';
+      dot.style.top  = cy + 'px';
+    });
+
+    // ── Animated grid (hero) ──
+    const grid = document.getElementById('grid');
+    const COLS = 6, ROWS = 6;
+    const cells = [];
+    for (let i = 0; i < COLS * ROWS; i++) {
+      const c = document.createElement('div');
+      c.className = 'cell';
+      grid.appendChild(c);
+      cells.push(c);
+    }
+
+    // Light a few cells randomly
+    const litSet = new Set([2, 7, 14, 20, 25, 31]);
+    const accSet = new Set([10, 23]);
+    cells.forEach((c, i) => {
+      if (accSet.has(i)) c.classList.add('acc');
+      else if (litSet.has(i)) c.classList.add('lit');
+    });
+
+    // Shift lit cells slowly
+    setInterval(() => {
+      const prev = [...litSet];
+      prev.forEach(i => cells[i].classList.remove('lit'));
+      litSet.clear();
+      const next = new Set();
+      while (next.size < 6) next.add(Math.floor(Math.random() * COLS * ROWS));
+      next.forEach(i => { if (!accSet.has(i)) { litSet.add(i); cells[i].classList.add('lit'); } });
+    }, 2200);
+
+    // ── Scroll reveal ──
+    const reveals = document.querySelectorAll('.reveal');
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
+    }, { threshold: 0.12 });
+    reveals.forEach(el => io.observe(el));
+  </script>
+</body>
+</html>
